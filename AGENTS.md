@@ -1,20 +1,20 @@
 # Repository Guidelines & CI/CD Standards
 
-## CI/CD and GitHub Actions Resource Management
+## Public Repository CI/CD Management
 
-To maintain lean, predictable CI/CD execution and prevent wasted compute on multiplatform builds:
+This is a public open-source desktop application. Standard GitHub-hosted runners (Ubuntu, Windows, macOS) are included without per-minute billing fees.
 
-1. **Selective Packaging & Matrix Execution**:
-   - Do NOT run heavy cross-platform packaging matrices (Windows, macOS, Ubuntu) on ordinary branch pushes or documentation changes.
-   - Pushes to `main` and Pull Requests run a fast validation job (`check`) on `ubuntu-latest` to verify frontend compilation.
-   - Full multi-OS Electron packaging and artifact uploading runs strictly on release tags (`v*`) or intentional `workflow_dispatch` invocations.
+1. **Cross-Platform Compatibility**:
+   - Platform validation across Windows, Linux, and macOS must be preserved on `main` and Pull Requests to catch operating system and native Electron build breakages early.
+   - Use supported Node.js LTS (Node 22).
 
-2. **Concurrency & Safe Releases**:
+2. **Release Artifact Management**:
+   - Binary artifacts are uploaded only during release events (tags `v*` or explicit manual dispatch) to prevent unnecessary artifact storage buildup.
+   - Final release assets are permanently distributed via GitHub Releases.
+
+3. **Concurrency Control**:
    - Concurrency is configured with `cancel-in-progress: true` for branch pushes so outdated commits cancel automatically.
    - Release tags (`v*`) are protected from cancellation (`cancel-in-progress: false`) to ensure safe, atomic release deployments.
 
-3. **Path Filtering**:
-   - Documentation (`docs/**`, `*.md`), asset attachments (`attached_assets/**`), and repository meta files are ignored from triggering builds.
-
-4. **Artifact Management**:
-   - Intermediate packaging artifacts expire after 7 days (`retention-days: 7`) since release binaries are permanently stored in GitHub Releases.
+4. **Path Filtering**:
+   - Non-runtime documentation (`README.md`, `LICENSE`, `.gitignore`) is excluded from triggering builds. Never blanket-exclude `.github/**` or application assets.
