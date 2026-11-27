@@ -7,3 +7,9 @@ release
 Thumbs.db
 audit_screenshots
 *.png
+
+# Security & Attached Assets Policy
+.env*
+!.env.example
+attached_assets/
+attached-assets/
